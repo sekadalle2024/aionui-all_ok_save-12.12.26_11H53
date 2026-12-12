@@ -1,0 +1,178 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Styles des tables générées dans le chat d'exécution (Formatage data Types 1-5) */
+.prose {
+  color: inherit;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  max-width: 100%;
+}
+
+.prose p {
+  margin: 0.45rem 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+  font-weight: 700;
+  margin: 0.85rem 0 0.45rem;
+  color: #7B1E3A;
+}
+
+.dark .prose h1,
+.dark .prose h2,
+.dark .prose h3 {
+  color: #ff8fa8;
+}
+
+.prose table,
+.eaudit-design-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+}
+
+.dark .prose table,
+.dark .eaudit-design-table {
+  background: #18181b;
+  border-color: #27272a;
+}
+
+.prose thead tr,
+.eaudit-design-table thead tr,
+.prose tr:first-child:has(th) {
+  background-color: #7B1E3A;
+  color: #ffffff;
+}
+
+.prose th,
+.eaudit-design-table th {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
+}
+
+.prose td,
+.eaudit-design-table td {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #e4e4e7;
+  vertical-align: top;
+}
+
+.dark .prose td,
+.dark .eaudit-design-table td {
+  border-color: #27272a;
+}
+
+.prose tbody tr:nth-child(even),
+.eaudit-design-table tbody tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+.dark .prose tbody tr:nth-child(even),
+.dark .eaudit-design-table tbody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+.eaudit-cell-risk-high {
+  background-color: #fee2e2;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.dark .eaudit-cell-risk-high {
+  background-color: rgba(185, 28, 28, 0.28);
+  color: #fca5a5;
+}
+
+.eaudit-cell-risk-med {
+  background-color: #fef3c7;
+  color: #92400e;
+  font-weight: 600;
+}
+
+.dark .eaudit-cell-risk-med {
+  background-color: rgba(180, 83, 9, 0.28);
+  color: #fcd34d;
+}
+
+.eaudit-cell-risk-low {
+  background-color: #dcfce7;
+  color: #166534;
+  font-weight: 600;
+}
+
+.dark .eaudit-cell-risk-low {
+  background-color: rgba(21, 128, 61, 0.28);
+  color: #86efac;
+}
+
+.prose code {
+  background: rgba(123, 30, 58, 0.08);
+  color: #7B1E3A;
+  padding: 0.12rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+.dark .prose code {
+  background: rgba(255, 143, 168, 0.14);
+  color: #ff8fa8;
+}
+
+.prose pre {
+  background: #18181b;
+  color: #f4f4f5;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0.65rem 0;
+}
+
+.prose pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* Contraste de la cellule active sélectionnée par public/menu.js en mode sombre */
+.dark .contextual-active-cell {
+  color: #18181b !important;
+}
+

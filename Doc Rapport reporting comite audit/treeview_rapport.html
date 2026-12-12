@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Modélisateur de rapport – Treeview</title>
+<meta name="claude:search" content="Outil de modélisation de rapport d’audit : un treeview où l’on organise le sommaire (chapitres), les groupes de graphiques de tableau de bord (PLN-01 à PLN-07) et les commentaires par glisser-déposer. Génère un sommaire numéroté et un export JSON de la structure. Proche d’un plan de document ou d’un constructeur de rapport.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f1f3;--pn:#fff;--pn2:#f2e6ea;--ln:#dcc7cf;--tx:#241a1e;--mu:#76646b;--br:#7b1e3a;--brt:#fff;--ok:#2e7d32;--wn:#b26a00;--bd:#c00000;--dr:#7b1e3a22;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14100f;--pn:#1d1719;--pn2:#2a1d22;--ln:#3c2c32;--tx:#f1e8eb;--mu:#a8939b;--br:#d0587d;--brt:#1a0d12;--ok:#5fbf65;--wn:#e0a040;--bd:#ef6a6a;--dr:#d0587d33}}
+:root[data-theme="dark"]{--bg:#14100f;--pn:#1d1719;--pn2:#2a1d22;--ln:#3c2c32;--tx:#f1e8eb;--mu:#a8939b;--br:#d0587d;--brt:#1a0d12;--ok:#5fbf65;--wn:#e0a040;--bd:#ef6a6a;--dr:#d0587d33}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:14px/1.45 Calibri,"Segoe UI",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 18px;border-bottom:1px solid var(--ln);background:var(--pn);flex:none}
+header h1{font-size:15px;line-height:1.2;margin:0;flex:1;min-width:220px}header h1 small{display:block;font-weight:400;color:var(--mu);font-size:11px;line-height:1.2}
+header .btn{padding:3px 10px;font-size:13px;line-height:1.25}
+.btn{background:var(--pn2);border:1px solid var(--ln);border-radius:6px;padding:6px 11px;cursor:pointer}
+.btn:hover{border-color:var(--br)}.btn.p{background:var(--br);color:var(--brt);border-color:var(--br);font-weight:600}
+.btn:focus-visible,.row:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--br);outline-offset:1px}
+main{display:flex;gap:10px;padding:14px 18px;flex:1;min-height:0}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:18px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;flex:0 0 290px}
+.pn.main{flex:1 1 0}.pn.col{flex-basis:42px}
+.pn .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln)}
+.pn .hd h2{font-size:14px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgl{width:32px;height:32px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);cursor:pointer;flex:none;font-size:18px;line-height:1}
+.tgl:hover{border-color:var(--br);color:var(--br)}.tgl:focus-visible{outline:2px solid var(--br)}
+.pn .body{flex:1;min-height:0;display:flex;flex-direction:column}
+.pn .rail{display:none;cursor:pointer}
+.pn.col .body,.pn.col .hd h2{display:none}.pn.col .hd{border:0;justify-content:center;padding:10px 0}
+.pn.col .rail{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0;flex:1}
+.rail .ic{width:30px;height:30px;border-radius:9px;background:var(--pn2);display:grid;place-items:center;color:var(--mu)}
+.rail .lb{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;color:var(--mu);white-space:nowrap}
+.rail .bg{margin-top:auto;min-width:26px;height:26px;border-radius:13px;background:var(--pn2);display:grid;place-items:center;font-size:12px;font-weight:700}
+.rail:hover .lb{color:var(--tx)}
+@media (prefers-reduced-motion:no-preference){.pn{transition:flex-basis .24s ease}}
+section{background:var(--pn);border:1px solid var(--ln);border-radius:8px;display:flex;flex-direction:column;min-height:0}
+section>h2{font-size:14px;margin:0;padding:11px 14px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:8px}
+section>h2 span{flex:1}.sc{overflow:auto;padding:10px;flex:1}
+.hint{color:var(--mu);font-size:12px;margin:2px 4px 10px}
+.lib{display:flex;gap:8px;align-items:flex-start;padding:8px 9px;border:1px solid var(--ln);border-radius:6px;margin-bottom:6px;cursor:grab;background:var(--pn2)}
+.lib b{display:block;font-size:13px}.lib small{color:var(--mu)}.lib.used{opacity:.55}
+.lib .add{margin-left:auto;border:1px solid var(--ln);background:var(--pn);border-radius:5px;cursor:pointer;width:26px;height:26px;flex:none}
+.lib .add:hover{border-color:var(--br);color:var(--br)}
+.gl{font-size:12px;color:var(--mu);margin:12px 4px 6px;font-weight:600}
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--ln)}
+.node{margin-left:0}.kids{margin-left:20px;border-left:1px dashed var(--ln);padding-left:8px}
+.row{display:flex;align-items:center;gap:6px;padding:5px 6px;border:1px solid transparent;border-radius:6px;margin:2px 0;position:relative}
+.row:hover{background:var(--pn2)}.row.sel{border-color:var(--br);background:var(--pn2)}
+.row.dbefore{box-shadow:0 -3px 0 var(--br)}.row.dafter{box-shadow:0 3px 0 var(--br)}.row.dinside{background:var(--dr);border-color:var(--br)}
+.tg{width:18px;text-align:center;cursor:pointer;color:var(--mu);flex:none;user-select:none}
+.bd{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;flex:none;color:#fff}
+.bd.chapter{background:var(--br);color:var(--brt)}.bd.group{background:var(--wn);color:#1a1200}.bd.component{background:#2f6fa8}.bd.comment{background:var(--ok);color:#06200a}
+.ti{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:4px;padding:2px 5px}
+.ti:hover,.ti:focus{border-color:var(--ln);background:var(--pn)}.chapter>.row .ti{font-weight:700;font-size:15px}
+.num{color:var(--br);font-weight:700;flex:none}
+.acts{display:flex;gap:2px;flex:none;opacity:.25}.row:hover .acts,.row.sel .acts,.row:focus-within .acts{opacity:1}
+.acts button{border:0;background:transparent;cursor:pointer;border-radius:4px;width:24px;height:24px;color:var(--mu)}
+.acts button:hover{background:var(--ln);color:var(--tx)}.acts .x:hover{color:var(--bd)}
+.cm{width:calc(100% - 30px);margin:0 0 6px 30px;min-height:54px;resize:vertical;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:6px 8px}
+.grp .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 8px;border-left-color:var(--wn)}
+.empty{color:var(--mu);padding:8px 10px;font-size:12px;border:1px dashed var(--ln);border-radius:6px;margin:4px 0}
+.so{padding:6px 4px;border-bottom:1px solid var(--ln)}.so b{color:var(--br)}.so .ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:11px;border:1px solid var(--ln);border-radius:10px;padding:0 7px;color:var(--mu)}.chip.g{border-color:var(--wn);color:var(--wn)}
+textarea.js{width:100%;height:150px;font:11px/1.4 Consolas,monospace;background:var(--pn2);border:1px solid var(--ln);border-radius:6px;padding:8px;resize:vertical}
+.st{font-size:12px;color:var(--mu);padding:6px 10px;border-top:1px solid var(--ln)}
+
+.pn[data-p="P"]:not(.col){flex-basis:470px}.pn[data-p="C"]:not(.col){flex-basis:360px}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+@media (prefers-reduced-motion:no-preference){.live{animation:pl 1.8s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}}
+.pvbar{padding:8px 12px;border-bottom:1px solid var(--ln);font-size:12px;color:var(--mu)}
+.pv{flex:1;overflow:auto;padding:12px;background:var(--bg)}
+.pg{background:#fff;color:#241a1e;border:1px solid var(--ln);border-radius:4px;aspect-ratio:297/210;padding:6% 7% 7%;margin-bottom:12px;font-size:9px;line-height:1.4;position:relative;box-shadow:0 1px 5px #0003}
+.pg .pn2{position:absolute;right:10px;bottom:5px;font-size:7px;color:#999}
+.pg .ft{position:absolute;left:10px;bottom:5px;font-size:7px;color:#999}
+.cv{text-align:center}.cv .c1{color:#c00000;letter-spacing:.22em;font-weight:700;font-size:7px;text-transform:uppercase;margin:6% 0 3%}
+.cv .c2{font-weight:700;font-size:9px;margin-bottom:4%}.cv .c3{text-align:left;font-size:19px;line-height:1.15;font-weight:700;color:#7b1e3a;border-bottom:1.5px solid #7b1e3a;padding-bottom:6px;margin-bottom:4%}
+.cv .c4{font-weight:700;font-size:10px;margin-bottom:3px}.cv .c5{font-style:italic;color:#666;margin-bottom:5%}
+.cv table{margin:0 auto;border-collapse:collapse;width:78%;font-size:8px;text-align:left}.cv td{border:1px solid #c98fa0;padding:2px 6px}.cv td:first-child{background:#f2e6ea;font-weight:700;width:32%}
+.ph1{font-size:15px;font-weight:700;color:#7b1e3a;border-bottom:1.5px solid #7b1e3a;padding-bottom:3px;margin-bottom:8px}
+.ph2{font-size:11px;font-weight:700;color:#7b1e3a;margin:8px 0 4px}.ph3{font-size:10px;font-weight:700;color:#7b1e3a;margin:6px 0 3px}
+.pt{margin:0 0 6px;color:#3a2a30}.pt.vide{color:#999;font-style:italic}
+.pc{display:flex;gap:7px;align-items:center;border:1px solid #d9bfc8;background:#f2e6ea;border-radius:5px;padding:6px 8px;margin-bottom:6px}
+.pc b{color:#7b1e3a}.th{display:inline-flex;gap:2px;align-items:flex-end;height:22px;flex:none}.th i{display:block;width:5px;background:#7b1e3a;border-radius:1px}
+.pgrp{border:1.5px dashed #b26a00;border-radius:6px;padding:5px 7px 1px;margin-bottom:6px}.pgrp .gt{font-size:8px;font-weight:700;color:#b26a00;margin-bottom:4px}
+.pgrp .gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 6px}
+.so2 .l{display:flex;gap:6px;margin:3px 0}.so2 .l b{color:#7b1e3a}
+.hl{outline:2px solid #7b1e3a;outline-offset:1px}[data-pv]{cursor:pointer}
+.cb{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--pn2)}
+.cbh{display:flex;align-items:center;gap:6px;margin-bottom:6px}.cbh label{flex:1;display:flex;gap:6px;align-items:center}
+.cb button{border:0;background:transparent;cursor:pointer;width:24px;height:24px;color:var(--mu);border-radius:4px;flex:none}.cb button:hover{background:var(--ln);color:var(--tx)}
+.cin{width:100%;background:var(--pn);border:1px solid var(--ln);border-radius:5px;padding:5px 7px}
+.cr{display:flex;gap:4px;margin-bottom:4px}.cr .cin{flex:1;min-width:0}
+body.fsx main{padding:8px 10px}body.fsx header h1 small{display:none}
+@media (max-width:1000px){html,body{height:auto}main{flex-direction:column;flex:none}.pn,.pn.col{flex:none}.pn.col .rail{flex-direction:row;padding:6px 12px 10px}.pn.col .hd{justify-content:flex-start;padding:8px 12px 0}.rail .lb{writing-mode:horizontal-tb;transform:none}.rail .bg{margin:0 0 0 auto}.sc{max-height:70vh}}
+@media (prefers-reduced-motion:no-preference){.row{transition:background .12s,box-shadow .12s}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Modélisateur de rapport<small>Note Flash Direction Générale · Plan annuel d’audit 2026</small></h1>
+ <button class="btn" id="fs" aria-pressed="false">Plein écran</button>
+ <button class="btn" id="focus">Mode focus</button>
+ <button class="btn" id="undo">Annuler</button>
+ <button class="btn" id="reset">Structure par défaut</button>
+ <button class="btn" id="clear">Tout vider</button>
+</header>
+<main>
+ <section class="pn" data-p="A" data-side="l">
+  <div class="hd"><button class="tgl" aria-label="Replier ou déplier : Composants"></button><h2>Composants (A)</h2></div>
+  <div class="rail"><span class="ic">▦</span><span class="lb">Composants (A)</span><span class="bg" id="bgA">0</span></div>
+  <div class="body"><div class="sc" id="libc"></div></div>
+ </section>
+ <section class="pn" data-p="B" data-side="l">
+  <div class="hd"><button class="tgl" aria-label="Replier ou déplier : Commentaires"></button><h2>Commentaires (B)</h2></div>
+  <div class="rail"><span class="ic">❝</span><span class="lb">Commentaires (B)</span><span class="bg" id="bgB">0</span></div>
+  <div class="body"><div class="sc" id="libm"></div></div>
+ </section>
+ <section class="pn main">
+  <div class="hd"><h2>Structure du rapport</h2></div>
+  <div class="tools">
+   <button class="btn p" data-add="chapter">+ Chapitre</button>
+   <button class="btn" data-add="group">+ Groupe de composants</button>
+   <button class="btn" data-add="comment">+ Commentaire libre</button>
+   <button class="btn" id="exp">Tout déplier</button><button class="btn" id="col">Tout replier</button>
+  </div>
+  <div class="sc" id="tree"></div>
+  <div class="st" id="stat"></div>
+ </section>
+ <section class="pn" data-p="P" data-side="r">
+  <div class="hd"><button class="tgl" aria-label="Replier ou déplier : Aperçu en direct"></button><h2>Aperçu en direct (P)</h2></div>
+  <div class="rail"><span class="ic">▤</span><span class="lb">Aperçu en direct (P)</span><span class="bg" id="bgP">0</span></div>
+  <div class="body"><div class="pvbar"><span class="live"></span>Brouillon synchronisé en temps réel · <b id="pvn">0 page</b> · cliquez un bloc pour le retrouver dans l’arbre</div><div class="pv" id="pv"></div></div>
+ </section>
+ <section class="pn" data-p="C" data-side="r">
+  <div class="hd"><button class="tgl" aria-label="Replier ou déplier : Couverture"></button><h2>Couverture (C)</h2></div>
+  <div class="rail"><span class="ic">▣</span><span class="lb">Couverture (C)</span><span class="bg" id="bgC">0</span></div>
+  <div class="body"><div class="sc" id="cvf"></div></div>
+ </section>
+ <section class="pn" data-p="S" data-side="r">
+  <div class="hd"><button class="tgl" aria-label="Replier ou déplier : Sommaire"></button><h2>Sommaire (S)</h2></div>
+  <div class="rail"><span class="ic">☰</span><span class="lb">Sommaire (S)</span><span class="bg" id="bgS">0</span></div>
+  <div class="body"><div class="sc"><div id="som"></div></div></div>
+ </section>
+ <section class="pn" data-p="E" data-side="r">
+  <div class="hd"><button class="tgl" aria-label="Replier ou déplier : Export JSON"></button><h2>Export JSON (E)</h2></div>
+  <div class="rail"><span class="ic">{ }</span><span class="lb">Export JSON (E)</span><span class="bg" id="bgE">{ }</span></div>
+  <div class="body"><div class="sc"><p class="hint">Structure ordonnée à transmettre au générateur de rapport.</p><textarea class="js" id="json" readonly aria-label="Structure JSON"></textarea><button class="btn" id="copy" style="margin-top:6px">Copier le JSON</button></div></div>
+ </section>
+</main>
+<script>
+const LIB=[
+ {ref:'PLN-01',kind:'component',title:'Bandeau KPI de pilotage du plan annuel',tag:'Indicateurs clés · vue exécutive'},
+ {ref:'PLN-02',kind:'component',title:'Répartition par statut planning',tag:'Répartition statistique'},
+ {ref:'PLN-03',kind:'component',title:'Matrice criticité × statut planning',tag:'Croisement des risques'},
+ {ref:'PLN-04',kind:'component',title:'Budget vs heures pointées par mission',tag:'Performance budgétaire'},
+ {ref:'PLN-05',kind:'component',title:'Charge & performance des auditeurs (08 h/j)',tag:'Ressources humaines'},
+ {ref:'PLN-06',kind:'component',title:'Avancement par direction auditée',tag:'Ventilation organisationnelle'},
+ {ref:'PLN-07',kind:'component',title:'Gantt planning et états d’avancement',tag:'Frise temporelle'},
+ {ref:'COM-SYN',kind:'comment',title:'Synthèse exécutive',text:'12 missions planifiées couvrant 9 directions, dont 4 classées à risque Critique et 4 en retard calendaire.'},
+ {ref:'COM-POS',kind:'comment',title:'Signaux positifs',text:'Avancement global pondéré robuste à 70 % sur l’ensemble des 12 missions.'},
+ {ref:'COM-VIG',kind:'comment',title:'Points de vigilance',text:'Écart moyen de planning à +0,25 jour traduisant un glissement calendaire généralisé.'},
+ {ref:'COM-ALE',kind:'comment',title:'Alertes critiques',text:'4 missions en retard avéré, dont IND-26-05 (+4 j) et IND-26-03 (+3 j).'},
+ {ref:'COM-DEC',kind:'comment',title:'Décisions & actions',text:'Mettre sous surveillance rapprochée la mission IND-26-05 pour résorber l’écart de 4 jours.'}];
+const KEY='treeview_rapport_v1',BADGE={chapter:'Chapitre',group:'Groupe',component:'Graphique',comment:'Texte'};
+let uid=0;const nid=()=>'n'+(++uid)+Math.random().toString(36).slice(2,5);
+const mk=(type,title,o={})=>({id:nid(),type,title,open:true,children:[],...o});
+const fromLib=ref=>{const l=LIB.find(x=>x.ref===ref);return mk(l.kind,l.title,{ref:l.ref,text:l.text||''})};
+function def(){
+ const c1=mk('chapter','Pilotage stratégique, risques et calendrier');
+ const g=mk('group','Vue d’ensemble du portefeuille');g.children=['PLN-01','PLN-02','PLN-03'].map(fromLib);
+ c1.children=[fromLib('COM-SYN'),g,fromLib('PLN-06'),fromLib('PLN-07'),fromLib('COM-POS'),fromLib('COM-ALE')];
+ const c2=mk('chapter','Consommation budgétaire et capacité des auditeurs');
+ const g2=mk('group','Budget et charge');g2.children=['PLN-04','PLN-05'].map(fromLib);
+ c2.children=[g2,fromLib('COM-VIG'),fromLib('COM-DEC')];
+ return [c1,c2];}
+let tree,sel=null,hist=[];
+try{const s=localStorage.getItem(KEY);tree=s?JSON.parse(s):def()}catch(e){tree=def()}
+const $=s=>document.querySelector(s);
+const snap=()=>{hist.push(JSON.stringify(tree));if(hist.length>40)hist.shift()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tree))}catch(e){}};
+const accepts=(p,c)=>!p||p.type==='chapter'||(p.type==='group'&&(c==='component'||c==='comment'));
+function find(id,list=tree,parent=null){for(let i=0;i<list.length;i++){const n=list[i];if(n.id===id)return{n,list,i,parent};const r=find(id,n.children,n);if(r)return r}return null}
+const inside=(a,id)=>!!find(id,a.children);
+function commit(fn){snap();fn();save();render()}
+function insertAt(node,tid,pos){
+ if(!tid){tree.push(node);return true}
+ const t=find(tid);if(!t)return false;
+ if(pos==='inside'){if(!accepts(t.n,node.type))return false;t.n.children.push(node);t.n.open=true;return true}
+ if(!accepts(t.parent,node.type))return false;
+ t.list.splice(t.i+(pos==='after'?1:0),0,node);return true}
+function moveNode(id,tid,pos){
+ const s=find(id);if(!s||id===tid||inside(s.n,tid))return;
+ const t=find(tid);if(!t)return;
+ const ok=pos==='inside'?accepts(t.n,s.n.type):accepts(t.parent,s.n.type);if(!ok)return;
+ commit(()=>{s.list.splice(s.i,1);insertAt(s.n,tid,pos)})}
+function target(){ // où ajouter un nouvel élément
+ const s=sel&&find(sel);if(!s)return null;
+ return s.n.type==='chapter'||s.n.type==='group'?s.n.id:(s.parent?s.parent.id:null)}
+function addNode(node){commit(()=>{const t=target();if(!insertAt(node,t,'inside')){const tr=t&&find(t);const up=tr&&tr.parent&&accepts(tr.parent,node.type)?tr.parent.id:null;insertAt(node,up,'inside')}sel=node.id})}
+function nums(list=tree,pre=''){let k=0;list.forEach(n=>{if(n.type==='chapter'){k++;n.num=pre+k;nums(n.children,n.num+'.')}else if(n.children)nums(n.children,pre)})}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function rowHTML(n){
+ const has=n.type==='chapter'||n.type==='group';
+ return `<div class="row ${sel===n.id?'sel':''}" draggable="true" tabindex="0" data-id="${n.id}">
+ <span class="tg" data-t="${n.id}">${has?(n.open?'▾':'▸'):''}</span>
+ <span class="bd ${n.type}">${BADGE[n.type]}</span>${n.type==='chapter'?`<span class="num">${n.num}</span>`:''}
+ ${n.ref?`<span class="chip">${esc(n.ref)}</span>`:''}
+ <input class="ti" data-i="${n.id}" value="${esc(n.title)}" aria-label="Titre">
+ <span class="acts"><button data-a="up" data-id="${n.id}" title="Monter" aria-label="Monter">↑</button><button data-a="dn" data-id="${n.id}" title="Descendre" aria-label="Descendre">↓</button><button data-a="in" data-id="${n.id}" title="Placer dans l’élément précédent" aria-label="Indenter">→</button><button data-a="out" data-id="${n.id}" title="Sortir du parent" aria-label="Désindenter">←</button><button class="x" data-a="del" data-id="${n.id}" title="Supprimer" aria-label="Supprimer">✕</button></span></div>`}
+function nodeHTML(n){
+ const has=n.type==='chapter'||n.type==='group';
+ let h=`<div class="node ${n.type==='group'?'grp':''} ${n.type}">${rowHTML(n)}`;
+ if(n.type==='comment')h+=`<textarea class="cm" data-c="${n.id}" placeholder="Saisir le commentaire…">${esc(n.text)}</textarea>`;
+ if(has&&n.open)h+=`<div class="kids">${n.children.length?n.children.map(nodeHTML).join(''):'<div class="empty">Glissez ici un graphique ou un commentaire.</div>'}</div>`;
+ return h+'</div>'}
+function allNodes(list=tree,o=[]){list.forEach(n=>{o.push(n);allNodes(n.children,o)});return o}
+function render(){
+ nums();
+ $('#tree').innerHTML=tree.length?tree.map(nodeHTML).join(''):'<div class="empty">Rapport vide. Ajoutez un chapitre ou glissez un élément de la bibliothèque.</div>';
+ const used=new Set(allNodes().map(n=>n.ref).filter(Boolean));
+ const item=l=>`<div class="lib ${used.has(l.ref)?'used':''}" draggable="true" data-lib="${l.ref}"><div><b>${esc(l.title)}</b><small>${esc(l.tag||l.text||'')}</small></div><button class="add" data-add-lib="${l.ref}" title="Ajouter au rapport" aria-label="Ajouter ${esc(l.title)}">+</button></div>`;
+ const comps=LIB.filter(l=>l.kind==='component'),coms=LIB.filter(l=>l.kind==='comment');
+ $('#libc').innerHTML=`<p class="hint">Glissez un graphique dans la structure ou cliquez sur +. Grisé : déjà utilisé.</p>`+comps.map(item).join('');
+ $('#libm').innerHTML=`<p class="hint">Commentaires prêts à l’emploi, modifiables après insertion.</p>`+coms.map(item).join('');
+ $('#bgA').textContent=comps.filter(l=>!used.has(l.ref)).length;$('#bgB').textContent=coms.filter(l=>!used.has(l.ref)).length;
+ sommaire();}
+function sommaire(){
+ nums();
+ const rec=(list)=>list.filter(n=>n.type==='chapter').map(c=>{
+  const its=c.children.filter(n=>n.type!=='chapter');
+  const chips=its.map(n=>n.type==='group'?`<span class="chip g">${esc(n.title)} · ${n.children.length}</span>`:`<span class="chip">${esc(n.ref||'Texte')}</span>`).join('');
+  return `<div class="so"><b>${c.num}</b> ${esc(c.title)}<div class="ch">${chips}</div></div>`+rec(c.children)}).join('');
+ $('#som').innerHTML=rec(tree)||'<div class="empty">Aucun chapitre.</div>';
+ const all=allNodes();
+ $('#stat').textContent=`${all.filter(n=>n.type==='chapter').length} chapitres · ${all.filter(n=>n.type==='group').length} groupes · ${all.filter(n=>n.type==='component').length} graphiques · ${all.filter(n=>n.type==='comment').length} commentaires`;
+ $('#bgS').textContent=all.filter(n=>n.type==='chapter').length;
+ renderPreview();
+ const clean=l=>l.map(n=>({type:n.type,title:n.title,...(n.num?{numero:n.num}:{}),...(n.ref?{ref:n.ref}:{}),...(n.type==='comment'?{texte:n.text}:{}),...(n.children.length?{enfants:clean(n.children)}:{})}));
+ $('#json').value=JSON.stringify({version:1,rapport:cover.titre,couverture:{blocs:cover.blocks.map(b=>({id:b.k,actif:b.on,...(b.k==='table'?{lignes:cover.rows.map(r=>({rubrique:r[0],valeur:r[1]}))}:{valeur:cover[b.k]})})),pages_suivantes:{fiche_identite:cover.opts.fiche,sommaire:cover.opts.sommaire}},sommaire:clean(tree)},null,2)}
+// --- événements
+$('#tree').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');
+ if(b){const id=b.dataset.id,s=find(id),a=b.dataset.a;if(!s)return;
+  if(a==='del')commit(()=>{s.list.splice(s.i,1);if(sel===id)sel=null});
+  if(a==='up'&&s.i>0)commit(()=>{[s.list[s.i-1],s.list[s.i]]=[s.list[s.i],s.list[s.i-1]]});
+  if(a==='dn'&&s.i<s.list.length-1)commit(()=>{[s.list[s.i+1],s.list[s.i]]=[s.list[s.i],s.list[s.i+1]]});
+  if(a==='in'&&s.i>0){const p=s.list[s.i-1];if(accepts(p,s.n.type)&&(p.type==='chapter'||p.type==='group'))commit(()=>{s.list.splice(s.i,1);p.children.push(s.n);p.open=true})}
+  if(a==='out'&&s.parent){const g=find(s.parent.id);if(accepts(g.parent,s.n.type))commit(()=>{s.list.splice(s.i,1);g.list.splice(g.i+1,0,s.n)})}
+  return}
+ const t=e.target.closest('[data-t]');if(t){const n=find(t.dataset.t).n;n.open=!n.open;save();render();return}
+ const r=e.target.closest('.row');if(r&&e.target.tagName!=='INPUT'){sel=r.dataset.id;render()}});
+$('#tree').addEventListener('focusin',e=>{const r=e.target.closest('.row');if(r&&sel!==r.dataset.id){sel=r.dataset.id;document.querySelectorAll('.row.sel').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')}});
+$('#tree').addEventListener('input',e=>{
+ if(e.target.dataset.i){find(e.target.dataset.i).n.title=e.target.value}
+ else if(e.target.dataset.c){find(e.target.dataset.c).n.text=e.target.value}
+ else return;save();sommaire()});
+document.body.addEventListener('click',e=>{
+ const a=e.target.closest('[data-add-lib]');if(a)addNode(fromLib(a.dataset.addLib));
+ const b=e.target.closest('[data-add]');if(b){const k=b.dataset.add;addNode(mk(k,{chapter:'Nouveau chapitre',group:'Nouveau groupe',comment:'Commentaire'}[k]))}});
+// glisser-déposer
+let drag=null,hot=null;
+const clear=()=>{document.querySelectorAll('.dbefore,.dafter,.dinside').forEach(x=>x.classList.remove('dbefore','dafter','dinside'))};
+document.addEventListener('dragstart',e=>{
+ const l=e.target.closest&&e.target.closest('[data-lib]'),r=e.target.closest&&e.target.closest('.row');
+ drag=l?{lib:l.dataset.lib}:r?{id:r.dataset.id}:null;
+ if(drag){e.dataTransfer.setData('text/plain','x');e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragend',()=>{drag=null;hot=null;clear()});
+function where(row,e){
+ const n=find(row.dataset.id).n,b=row.getBoundingClientRect(),y=(e.clientY-b.top)/b.height,box=n.type==='chapter'||n.type==='group';
+ const dt=drag.lib?LIB.find(x=>x.ref===drag.lib).kind:find(drag.id)?.n.type;
+ if(drag.id){const d=find(drag.id);if(!d||d.n.id===n.id||inside(d.n,n.id))return null}
+ let pos=box&&y>.28&&y<.72?'inside':y<.5?'before':'after';
+ const t=find(n.id);
+ if(pos==='inside'?!accepts(n,dt):!accepts(t.parent,dt))return null;
+ return pos}
+$('#tree').addEventListener('dragover',e=>{
+ if(!drag)return;const row=e.target.closest('.row');clear();
+ if(!row){e.preventDefault();hot={id:null};return}
+ const pos=where(row,e);if(!pos){hot=null;return}
+ e.preventDefault();hot={id:row.dataset.id,pos};row.classList.add('d'+pos)});
+$('#tree').addEventListener('drop',e=>{
+ e.preventDefault();if(!drag||!hot){clear();return}
+ const h=hot,d=drag;clear();
+ if(d.lib)commit(()=>{const nn=fromLib(d.lib);if(!insertAt(nn,h.id,h.pos||'inside'))return;sel=nn.id});
+ else if(h.id)moveNode(d.id,h.id,h.pos);
+ else{const s=find(d.id);if(s)commit(()=>{s.list.splice(s.i,1);tree.push(s.n)})}
+ drag=null;hot=null});
+$('#undo').onclick=()=>{if(hist.length){tree=JSON.parse(hist.pop());save();render()}};
+$('#reset').onclick=()=>commit(()=>{tree=def();sel=null});
+$('#clear').onclick=()=>commit(()=>{tree=[];sel=null});
+const setOpen=v=>commit(()=>allNodes().forEach(n=>n.open=v));
+$('#exp').onclick=()=>setOpen(true);$('#col').onclick=()=>setOpen(false);
+$('#copy').onclick=async()=>{const t=$('#json');t.select();try{await navigator.clipboard.writeText(t.value);$('#copy').textContent='Copié'}catch(e){document.execCommand&&document.execCommand('copy');$('#copy').textContent='Sélectionné : Ctrl+C'}setTimeout(()=>$('#copy').textContent='Copier le JSON',1800)};
+
+// ---------- couverture + aperçu en direct
+const CK='treeview_rapport_cover_v1';
+const BL={conf:'Mention de confidentialité',entite:'Entité émettrice',titre:'Titre du rapport',sous:'Sous-titre',ligne:'Ligne descriptive',table:'Tableau d’identité'};
+const defCover=()=>({blocks:['conf','entite','titre','sous','ligne','table'].map(k=>({k,on:true})),
+ conf:'Strictement confidentiel – réservé à la Direction Générale',entite:'Direction de l’Audit Interne',
+ titre:'Note Flash Direction Générale — Pilotage du Plan Annuel d’Audit 2026',sous:'Analyse exécutive de la performance, des charges et des dérives calendaires',
+ ligne:'Tableau de bord de pilotage du plan d’audit — 12 missions, 9 directions auditées',
+ rows:[['Entité émettrice','Direction de l’Audit Interne'],['Tableau de bord','plan-audit · Template Note Flash Direction Générale'],['Périmètre','Plan Annuel d’Audit 2026 — 12 missions, 9 directions, 5 auditeurs'],['Source','Rapport automatisé n8n — 7 composants'],['Date du document','11 décembre 2026'],['Statut','NOTE FLASH POUR DÉCISION DE LA DIRECTION GÉNÉRALE']],
+ opts:{fiche:true,sommaire:true}});
+let cover;try{const c=localStorage.getItem(CK);cover=c?JSON.parse(c):defCover()}catch(e){cover=defCover()}
+const saveCv=()=>{try{localStorage.setItem(CK,JSON.stringify(cover))}catch(e){}};
+function cvForm(){
+ const c=cover;let h='<p class="hint">Structure de la page de couverture : activez, réordonnez et renseignez chaque bloc. L’aperçu se met à jour en direct.</p>';
+ c.blocks.forEach((b,i)=>{
+  h+=`<div class="cb"><div class="cbh"><label><input type="checkbox" data-bk="${i}" ${b.on?'checked':''}><b>${BL[b.k]}</b></label><button data-cm="up" data-i="${i}" aria-label="Monter : ${BL[b.k]}">↑</button><button data-cm="dn" data-i="${i}" aria-label="Descendre : ${BL[b.k]}">↓</button></div>`;
+  if(b.k==='table'){
+   c.rows.forEach((r,j)=>{h+=`<div class="cr"><input class="cin" data-r="${j}" data-c="0" value="${esc(r[0])}" aria-label="Rubrique ${j+1}"><input class="cin" data-r="${j}" data-c="1" value="${esc(r[1])}" aria-label="Valeur ${j+1}"><button data-cm="rup" data-i="${j}" aria-label="Monter la ligne">↑</button><button data-cm="rdel" data-i="${j}" aria-label="Supprimer la ligne">✕</button></div>`});
+   h+='<button class="btn" data-cm="radd" style="width:auto;height:auto;padding:4px 10px">+ Ligne</button>';
+  }else h+=`<input class="cin" data-f="${b.k}" value="${esc(c[b.k])}" aria-label="${BL[b.k]}">`;
+  h+='</div>'});
+ h+=`<div class="cb"><div class="cbh"><b>Pages après la couverture</b></div><label style="display:flex;gap:6px;margin-bottom:4px"><input type="checkbox" data-o="fiche" ${c.opts.fiche?'checked':''}>Fiche d’identité et synthèse exécutive</label><label style="display:flex;gap:6px"><input type="checkbox" data-o="sommaire" ${c.opts.sommaire?'checked':''}>Sommaire</label></div><button class="btn" data-cm="reset">Couverture par défaut</button>`;
+ $('#cvf').innerHTML=h}
+function cvChange(rebuild){saveCv();if(rebuild)cvForm();sommaire()}
+$('#cvf').addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.f)cover[t.dataset.f]=t.value;else if(t.dataset.r!==undefined)cover.rows[+t.dataset.r][+t.dataset.c]=t.value;else return;cvChange(false)});
+$('#cvf').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.bk!==undefined){cover.blocks[+t.dataset.bk].on=t.checked;cvChange(false)}
+ else if(t.dataset.o){cover.opts[t.dataset.o]=t.checked;cvChange(false)}});
+$('#cvf').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;const a=b.dataset.cm,i=+b.dataset.i,B=cover.blocks,R=cover.rows;
+ const sw=(L,x,y)=>{if(y>=0&&y<L.length)[L[x],L[y]]=[L[y],L[x]]};
+ if(a==='up')sw(B,i,i-1);if(a==='dn')sw(B,i,i+1);if(a==='rup')sw(R,i,i-1);
+ if(a==='rdel')R.splice(i,1);if(a==='radd')R.push(['Rubrique','Valeur']);if(a==='reset')cover=defCover();cvChange(true)});
+function pvNode(n,d){
+ const h=sel===n.id?' hl':'',id=`data-pv="${n.id}"`;
+ if(n.type==='comment')return `<p class="pt${n.text?'':' vide'}${h}" ${id}><b>${esc(n.title)}</b>${n.text?' — '+esc(n.text):' (commentaire à saisir)'}</p>`;
+ if(n.type==='component')return `<div class="pc${h}" ${id}><span class="th"><i style="height:45%"></i><i style="height:90%"></i><i style="height:65%"></i><i style="height:100%"></i></span><div><b>${esc(n.ref||'Graphique')}</b> ${esc(n.title)}</div></div>`;
+ if(n.type==='group')return `<div class="pgrp${h}" ${id}><div class="gt">Groupe · ${esc(n.title)}</div><div class="gg">${n.children.map(c=>pvNode(c,d)).join('')||'<p class="pt vide">Groupe vide</p>'}</div></div>`;
+ return `<div class="ph${Math.min(d,3)}${h}" ${id}>${n.num} ${esc(n.title)}</div>`+n.children.map(c=>pvNode(c,d+1)).join('')}
+function renderPreview(){
+ const c=cover;let pg=0;const page=x=>{pg++;return `<div class="pg">${x}<span class="ft">Note Flash Direction Générale</span><span class="pn2">Page ${pg}</span></div>`};
+ const cvb=c.blocks.filter(b=>b.on).map(b=>({conf:()=>`<div class="c1">${esc(c.conf)}</div>`,entite:()=>`<div class="c2">${esc(c.entite)}</div>`,titre:()=>`<div class="c3">${esc(c.titre)}</div>`,sous:()=>`<div class="c4">${esc(c.sous)}</div>`,ligne:()=>`<div class="c5">${esc(c.ligne)}</div>`,table:()=>`<table>${c.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`}[b.k]())).join('');
+ let h=page(`<div class="cv">${cvb||'<p class="pt vide">Aucun bloc de couverture activé</p>'}</div>`);
+ if(c.opts.fiche)h+=page(`<div class="ph1">Fiche d’identité et synthèse exécutive</div><div class="pc"><span class="th"><i style="height:100%"></i><i style="height:60%"></i></span><div><b>Verdict global</b> et tuiles de chiffres clés (générés)</div></div>`);
+ if(c.opts.sommaire)h+=page(`<div class="ph1">Sommaire</div><div class="so2">`+(tree.length?(function r(l){return l.filter(n=>n.type==='chapter').map(n=>`<div class="l" style="margin-left:${(n.num.split('.').length-1)*12}px" ${'data-pv="'+n.id+'"'}><b>${n.num}</b><span>${esc(n.title)}</span></div>`+r(n.children)).join('')})(tree):'')+`</div>`);
+ const loose=[];
+ tree.forEach(n=>{if(n.type==='chapter'){if(loose.length){h+=page(loose.splice(0).map(x=>pvNode(x,1)).join(''))}h+=page(pvNode(n,1))}else loose.push(n)});
+ if(loose.length)h+=page(loose.map(x=>pvNode(x,1)).join(''));
+ $('#pv').innerHTML=h;$('#pvn').textContent=pg+' page'+(pg>1?'s':'');$('#bgP').textContent=pg;$('#bgC').textContent=c.blocks.filter(b=>b.on).length}
+$('#pv').addEventListener('click',e=>{const t=e.target.closest('[data-pv]');if(!t)return;sel=t.dataset.pv;render();const r=document.querySelector('.row[data-id="'+sel+'"]');r&&r.scrollIntoView({block:'nearest'})});
+cvForm();
+let fsFb=false;
+const isFs=()=>!!document.fullscreenElement||fsFb;
+function updFs(){const on=isFs();document.body.classList.toggle('fsx',on);$('#fs').textContent=on?'Mode normal':'Plein écran';$('#fs').setAttribute('aria-pressed',String(on))}
+async function toggleFs(){if(isFs()){fsFb=false;if(document.fullscreenElement){try{await document.exitFullscreen()}catch(e){}}}else{try{await document.documentElement.requestFullscreen()}catch(e){fsFb=true}}updFs()}
+$('#fs').onclick=toggleFs;document.addEventListener('fullscreenchange',updFs);
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='f'||e.key==='F'){toggleFs();e.preventDefault()}else if(e.key==='Escape'&&fsFb){toggleFs()}});
+const PK='treeview_rapport_panels_v1';let ps={A:false,B:true,P:false,C:true,S:true,E:true};
+try{Object.assign(ps,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){}
+function applyP(){document.querySelectorAll('.pn[data-p]').forEach(el=>{const k=el.dataset.p,c=ps[k],l=el.dataset.side==='l',b=el.querySelector('.tgl');el.classList.toggle('col',c);b.textContent=l?(c?'›':'‹'):(c?'‹':'›');b.setAttribute('aria-expanded',String(!c));b.title=(c?'Déplier':'Replier')+' (touche '+k+')'});try{localStorage.setItem(PK,JSON.stringify(ps))}catch(e){}}
+const togP=k=>{ps[k]=!ps[k];applyP()};
+document.querySelectorAll('.pn[data-p]').forEach(el=>{el.querySelector('.tgl').onclick=()=>togP(el.dataset.p);el.querySelector('.rail').onclick=()=>togP(el.dataset.p)});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toUpperCase();if(k in ps){togP(k);e.preventDefault()}});
+let saved=null;$('#focus').onclick=()=>{if(!saved){saved={...ps};Object.keys(ps).forEach(k=>ps[k]=true);$('#focus').textContent='Quitter le focus'}else{ps=saved;saved=null;$('#focus').textContent='Mode focus'}applyP()};
+applyP();
+render();
+</script>
+</body>
+</html>

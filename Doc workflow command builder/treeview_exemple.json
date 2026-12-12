@@ -1,0 +1,163 @@
+{
+  "exportedAt": "2026-12-09T02:50:00.000Z",
+  "section": "Modélisation client",
+  "subSection": "Workflow client",
+  "route": "Case 52 (/architecture_conception_design)",
+  "commands": [
+    {
+      "id": "client_cmd_example_1",
+      "sectionName": "Modélisation client",
+      "subSectionName": "Workflow client",
+      "categoryName": "Audit Trésorerie",
+      "etapeName": "Matrice de surveillance permanente",
+      "phaseName": "Phase X",
+      "referenceCode": "WC-01",
+      "processus": "credit",
+      "applied": true,
+      "tree": {
+        "id": "root_ex_1",
+        "name": "Integration mode normal",
+        "value": "",
+        "kind": "root",
+        "checked": true,
+        "expanded": true,
+        "children": [
+          {
+            "id": "phase_ex_1",
+            "name": "Phase X",
+            "value": "",
+            "kind": "phase",
+            "checked": true,
+            "expanded": true,
+            "children": [
+              {
+                "id": "etape_ex_1",
+                "name": "Etape y",
+                "value": "Surveillance permanente des crédits",
+                "kind": "etape",
+                "checked": true,
+                "expanded": true,
+                "children": [
+                  {
+                    "id": "cmd_a",
+                    "name": "[Command]",
+                    "value": "Etape de mission",
+                    "kind": "command",
+                    "checked": true,
+                    "children": []
+                  },
+                  {
+                    "id": "cmd_b",
+                    "name": "[Processus]",
+                    "value": "credit",
+                    "kind": "command",
+                    "checked": true,
+                    "children": []
+                  },
+                  {
+                    "id": "cmd_c",
+                    "name": "[Etape de mission]",
+                    "value": "Matrice de surveillance permanente",
+                    "kind": "command",
+                    "checked": true,
+                    "children": []
+                  },
+                  {
+                    "id": "cmd_case52",
+                    "name": "[Nature de [Etape de mission]]",
+                    "value": "Workflow client",
+                    "kind": "command",
+                    "checked": true,
+                    "children": []
+                  },
+                  {
+                    "id": "cmd_nb",
+                    "name": "[Nb de lignes]",
+                    "value": "25",
+                    "kind": "command",
+                    "checked": true,
+                    "children": []
+                  },
+                  {
+                    "id": "docs_group_ex_1",
+                    "name": "Documents joints",
+                    "value": "",
+                    "kind": "documents_group",
+                    "checked": true,
+                    "expanded": true,
+                    "children": [
+                      {
+                        "id": "doc_ex_1",
+                        "name": "Document 1",
+                        "value": "",
+                        "kind": "document_item",
+                        "checked": true,
+                        "attachment": null,
+                        "children": []
+                      },
+                      {
+                        "id": "doc_ex_2",
+                        "name": "Document 2",
+                        "value": "",
+                        "kind": "document_item",
+                        "checked": true,
+                        "attachment": null,
+                        "children": []
+                      },
+                      {
+                        "id": "doc_ex_3",
+                        "name": "Document 3",
+                        "value": "",
+                        "kind": "document_item",
+                        "checked": true,
+                        "attachment": null,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "examples_group_ex_1",
+                    "name": "Exemple de reference",
+                    "value": "",
+                    "kind": "examples_group",
+                    "checked": true,
+                    "expanded": true,
+                    "children": [
+                      {
+                        "id": "ref_ex_1",
+                        "name": "Exemple de reference 1",
+                        "value": "Format attendu : tableau structuré avec Criticité, Contrôle clé, Responsable, Fréquence.",
+                        "kind": "example_item",
+                        "checked": true,
+                        "attachment": null,
+                        "children": []
+                      },
+                      {
+                        "id": "ref_ex_2",
+                        "name": "Exemple de reference 2",
+                        "value": "",
+                        "kind": "example_item",
+                        "checked": true,
+                        "attachment": null,
+                        "children": []
+                      },
+                      {
+                        "id": "ref_ex_3",
+                        "name": "Exemple de reference 3",
+                        "value": "",
+                        "kind": "example_item",
+                        "checked": true,
+                        "attachment": null,
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

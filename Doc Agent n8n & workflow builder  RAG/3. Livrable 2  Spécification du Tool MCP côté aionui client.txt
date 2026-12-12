@@ -1,0 +1,57 @@
+{
+  "name": "query_eaudit_rag",
+  "description": "Interroge l'Agent RAG Pinecone de la suite E-Audit via n8n. Permet d'envoyer 1 à N requêtes ciblées vers les 3 bases ('Manuel de formation E-audit', 'Logiciel E-audit', 'FAQ') en précisant un schéma JSON de réponse attendu (valeurs vides) et retourne les résultats structurés + l'avis personnel de l'Agent RAG.",
+  "inputSchema": {
+    "type": "object",
+    "required": ["requetes"],
+    "properties": {
+      "contexte_utilisateur": {
+        "type": "string",
+        "description": "La question brute ou le contexte global de l'utilisateur pour aider l'Agent RAG à formuler son avis personnel."
+      },
+      "requetes": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["id", "Database", "Question", "Format de reponse attendu"],
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Identifiant séquentiel de la requête : 'Requete 1', 'Requete 2', etc."
+            },
+            "Database": {
+              "type": "string",
+              "enum": [
+                "Manuel de formation E-audit",
+                "Logiciel E-audit",
+                "FAQ"
+              ],
+              "description": "Base vectorielle à interroger en priorité."
+            },
+            "Question": {
+              "type": "string",
+              "description": "Question précise posée à la base vectorielle."
+            },
+            "Terme de recherche": {
+              "type": "object",
+              "additionalProperties": { "type": "string" },
+              "description": "Paires clé-valeur guidant la recherche sémantique (ex: Logiciel, Etape de mission, Mode, Rubriques)."
+            },
+            "Nombre de resultat de recherche": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 15,
+              "default": 5,
+              "description": "Nombre de passages (topK) à récupérer dans Pinecone."
+            },
+            "Format de reponse attendu": {
+              "type": "object",
+              "description": "Squelette JSON ou nested JSON avec valeurs vides (\"\", [], null) que l'Agent RAG devra remplir."
+            }
+          }
+        }
+      }
+    }
+  }
+}

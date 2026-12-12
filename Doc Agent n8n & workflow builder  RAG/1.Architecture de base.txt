@@ -1,0 +1,41 @@
+Voici l’architecture complète et prête à l’emploi répondant à votre cahier des charges pour le projet aionui client (Chatbot + Gemini Live API + MCP Server) et votre backend n8n + Pinecone + Gemini.
+1. Architecture Globale & Contrat d’Échange ([Data input] / [Data output])
+Flux d’exécution bout-en-bout
+Text
+Utilisateur (Directeur d'audit / Auditeur senior)
+   │
+   ▼
+[aionui client : Chatbot ou Gemini Live API]  ◄── Prompt Système "Agent Projet" (Product Marketing + Audit)
+   │  1. Analyse la question & identifie les bases utiles parmi les 3 DB
+   │  2. Construit [Data input] (Requete 1..N avec [Format de reponse attendu] vide)
+   ▼
+[Serveur MCP aionui] ── HTTP POST ──► [Webhook n8n : Workflow 1]
+                                         │
+                                         ▼
+                               [Code - Normalisation & Alea]
+                                         │
+                                         ▼
+                               [Agent RAG E-Audit] ◄──► Model Selector (4x Gemini 3.5 Flash Lite)
+                                  ├── Tool 1 : search_manuel_formation  (Namespace: manuel_formation)
+                                  ├── Tool 2 : search_logiciel_eaudit   (Namespace: logiciel_eaudit)
+                                  └── Tool 3 : search_faq               (Namespace: faq)
+                                         │
+                                         ▼
+                               [Code - Parse & Validate Data Output]
+                                         │
+                                         ▼
+[Serveur MCP aionui] ◄── [Data output] ── [Respond to Webhook]
+   │  (Requete 1 rempli, Requete 2 rempli, + Avis personnel "Agent RAG")
+   ▼
+[Agent Projet] synthétise et répond à l'utilisateur selon [Linkedin style]
+Cartographie des 3 Bases RAG (Index Pinecone seka-3072)
+Database RAG	Namespace Pinecone	Nom du Tool Agent n8n	Structure source & usages prioritaires
+Database 1 : Manuel de formation E-audit	manuel_formation	search_manuel_formation	Extractions PDF page par page (~100-150 pages, Chapitres/Sections). Usage : parcours pas-à-pas, méthodologie appliquée, prise en main.
+Database 2 : Logiciel E-audit	logiciel_eaudit	search_logiciel_eaudit	100 pages (JSON + texte, [CONCEPTS CLES]). Usage : présentation des 6+ logiciels, arborescence Démarrer, syntaxe des commandes, modes et variables.
+Database 3 : FAQ	faq	search_faq	100 pages (Tableau 3 colonnes). Usage : questions fréquentes, erreurs courantes, dépannage rapide, limites fonctionnelles.
+Exemple d’échange normalisé entre l’Agent Projet et l’Agent RAG n8n
+A. [Data input] (envoyé par l'Agent du Projet vers n8n)
+JSON
+B. [Data output] (retourné par l'Agent RAG n8n vers l'Agent du Projet)
+JSON
+2. Livrable 1 : Prompt Système Complet de l’Agent du Projet (aionui client — Chatbot & Gemini
